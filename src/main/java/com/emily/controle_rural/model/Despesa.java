@@ -48,10 +48,11 @@ public class Despesa {
         this.valor = valor;
     }
 
+    
     public LocalDate getData() {
         return data;
     }
-
+    
     public void setData(LocalDate data) {
         this.data = data;
     }

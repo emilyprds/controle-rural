@@ -10,5 +10,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface DespesaRepository extends JpaRepository<Despesa, Long> {
     // Agora o Sort vai ser do tipo correto (org.springframework.data.domain.Sort)
+    
     List<Despesa> findByDataBetween(LocalDate inicio, LocalDate fim, Sort sort);
 }
