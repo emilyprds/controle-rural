@@ -2,24 +2,34 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+		<!-- Declara que este é um projeto Maven e usa o POM versão 4.0.0 -->
 	<modelVersion>4.0.0</modelVersion>
+	<!-- Versão do modelo POM do Maven (sempre 4.0.0 para Maven moderno) -->
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.4.4</version>
-		<relativePath /> <!-- lookup parent from repository -->
+		<relativePath />
 	</parent>
 	<groupId>com.emily</groupId>
+	<!-- Identifica o grupo/empresa/dono do projeto (namespace do Maven) -->
 	<artifactId>controle_rural</artifactId>
+	<!-- Nome do projeto no Maven -->
 	<version>0.0.1-SNAPSHOT</version>
+	<!-- Versão do projeto. SNAPSHOT indica que ainda está em desenvolvimento -->
 	<name />
+	<!-- Nome legível do projeto -->
 	<description />
+	<!-- Descrição do projeto -->
 	<url />
+	<!-- URL do projeto  -->
 	<licenses>
+	 <!-- Lugar para declarar a licença do projeto (ex: MIT, Apache) -->
 		<license />
 	</licenses>
 	<developers>
 		<developer />
+		    <!-- Aqui você poderia listar desenvolvedores do projeto -->
 	</developers>
 	<scm>
 		<connection />
@@ -29,46 +39,47 @@
 	</scm>
 	<properties>
 		<java.version>17</java.version>
+		    <!-- Define a versão do Java que o projeto vai usar -->
 	</properties>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter</artifactId>
 		</dependency>
-
+<!-- Dependência base do Spring Boot: traz Spring Core, Logging, etc. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
-
+<!-- Adiciona suporte para criar aplicações web (REST controllers, Tomcat embutido, JSON, etc.) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-
+<!-- Dependências para teste (JUnit, Mockito, Spring Test) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-thymeleaf</artifactId>
 		</dependency>
-
+<!-- Integração com Thymeleaf para templates HTML dinâmicos -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
 		</dependency>
-
+<!-- Suporte ao JPA/Hibernate para persistência de dados (banco relacional) -->
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
 			<scope>runtime</scope>
 		</dependency>
-
+<!-- Banco de dados H2 em memória (usado para desenvolvimento e testes) -->
 		<dependency>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-validation</artifactId>
 </dependency>
 	</dependencies>
-
+<!-- Validações de campos (ex: @NotNull, @Size) usando Hibernate Validator -->
 	<build>
 		<plugins>
 			<plugin>
@@ -77,5 +88,7 @@
 			</plugin>
 		</plugins>
 	</build>
-
+<!-- Plugin Maven do Spring Boot -->
+<!-- Permite empacotar a aplicação como JAR executável -->
+<!-- Também adiciona suporte a comandos como "mvn spring-boot:run" -->
 </project>

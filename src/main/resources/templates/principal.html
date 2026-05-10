@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Rural | Painel de Gestão</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
+    <style>
+        body {
+            background: url('img/fundoImg.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            background-attachment: fixed;
+
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            color: #333;
+            margin: 0;
+            padding: 0;
+
+        }
+
+
+
+        .navbar {
+            background-color: #4B5D43;
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            font-family: 'Roboto Slab', serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #F4F4F4;
+            letter-spacing: 1px;
+        }
+
+        .btn-nav {
+            font-weight: 600;
+            border-radius: 20px;
+            padding: 6px 14px;
+        }
+
+        .summary-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            transition: 0.3s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .card-text {
+            font-weight: bold;
+        }
+
+        .welcome-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .dropdown:hover .dropdown-menu {
+            display: block;
+            margin-top: 0;
+        }
+
+        .dropdown-menu {
+            border-radius: 4px;
+            font-size: 0.9rem;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .dropdown-item {
+            padding: 10px 20px;
+        }
+
+        .text-muted-custom {
+            color: #888;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="#">Controle Rural</a>
+
+            <div class="ms-auto d-flex align-items-center">
+                <a th:href="@{/entrada}" class="btn btn-success btn-sm btn-nav ms-2">Nova Venda</a>
+
+                <div class="dropdown ms-2">
+                    <button class="btn btn-primary btn-sm btn-nav dropdown-toggle">
+                        Nova Saída
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a th:href="@{/cadProduto}" class="dropdown-item">Produto / Insumo</a></li>
+                        <li><a th:href="@{/cadFuncionario}" class="dropdown-item">Funcionário</a></li>
+                        <li><a th:href="@{/cadManutencao}" class="dropdown-item">Manutenção</a></li>
+                    </ul>
+                </div>
+
+                <a th:href="@{/balanco}" class="btn btn-warning btn-sm btn-nav ms-2">Balanço Geral</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="row text-center">
+
+            <div class="col-md-4 mb-3">
+                <div class="card summary-card border-success">
+                    <div class="card-body">
+                        <h6 class="card-title text-success">VALOR BRUTO ACUMULADO</h6>
+                        <h2 class="fw-bold text-success">R$ <span
+                                th:text="${#numbers.formatDecimal(valorBruto, 1, 'POINT', 2, 'COMMA')}">0,00</span></h2>
+                        <p class="text-muted">Total geral de entradas registradas no sistema</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card summary-card border-primary">
+                    <div class="card-body">
+                        <h6 class="card-title text-primary">SALDO REAL DISPONÍVEL</h6>
+
+                        <h2 class="fw-bold"
+                            th:style="'color: ' + (${saldoReal < 0} ? 'red' : '#0d6efd') + ' !important;'">
+                            R$ <span th:text="${#numbers.formatDecimal(saldoReal, 1, 'POINT', 2, 'COMMA')}">0,00</span>
+                        </h2>
+
+                        <p class="text-muted">Valor atual após descontar todas as saídas</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card summary-card border-warning">
+                    <div class="card-body">
+                        <h6 class="card-title text-warning">MANUTENÇÕES PENDENTES</h6>
+                        <h2 class="fw-bold text-warning"><span th:text="${manutencoesPendentes}">0</span> Itens</h2>
+                        <p class="text-muted">Equipamentos ou serviços que precisam de atenção</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-success fw-bold">Vendas</h5>
+
+                    <form th:action="@{/pesquisaEnt}" method="get" class="row g-2 align-items-center">
+
+                        <div class="col-md-4">
+                            <input type="text" name="descricaoEntrada" class="form-control form-control-sm"
+                                placeholder="Buscar produto..." th:value="${param.descricaoEntrada}">
+                        </div>
+
+                        <div class="col-auto">
+                            <input type="text" class="form-control form-control-sm text-center" id="mesAnoVendInput"
+                                data-target-mes="#mesVendReal" data-target-ano="#anoVendReal" placeholder="Mês/Ano"
+                                readonly style="cursor: pointer; width: 130px;"
+                                th:value="${mesVend != null ? mesVend + '/' + anoVend : ''}">
+
+                            <input type="hidden" name="mes" id="mesVendReal" th:value="${mesVend}">
+                            <input type="hidden" name="ano" id="anoVendReal" th:value="${anoVend}">
+                        </div>
+
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
+                            <a th:href="@{/principal}" class="btn btn-secondary btn-sm">Limpar</a>
+                        </div>
+                    </form>
+                </div>
+
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Data</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="entrada : ${listaEntradas}">
+                            <td th:text="${entrada.descricaoEntrada}">Venda de Soja</td>
+                            <td class="text-danger fw-bold"
+                                th:text="'R$ ' + ${#numbers.formatDecimal(entrada.valorEntrada, 1, 'POINT', 2, 'COMMA')}">
+                                R$ 0,00</td>
+                            <td th:text="${#temporals.format(entrada.dataEntrada, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td class="text-center">
+                                <a th:href="@{/entradas/editar/{id}(id=${entrada.idEntrada})}"
+                                    class="btn btn-warning btn-sm fw-bold">Editar</a>
+                                <a th:href="@{/entradas/excluir/{id}(id=${entrada.idEntrada})}"
+                                    class="btn btn-danger btn-sm fw-bold"
+                                    onclick="return confirm('Tem certeza que deseja excluir esta venda?')">Excluir</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="welcome-box shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0 text-primary">Estoque de Produtos</h5>
+                <form th:action="@{/pesquisaProd}" method="get" class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                        <input type="text" name="descricaoProduto" class="form-control form-control-sm"
+                            placeholder="Buscar produto..." th:value="${param.descProd}">
+                    </div>
+                    <div class="col-auto">
+                        <input type="text" class="form-control form-control-sm text-center" id="mesAnoProdInput"
+                            data-target-mes="#mesProdReal" data-target-ano="#anoProdReal" placeholder="Mês/Ano" readonly
+                            style="cursor: pointer; width: 130px;"
+                            th:value="${mesProd != null ? mesProd + '/' + anoProd : ''}">
+
+                        <input type="hidden" name="mes" id="mesProdReal" th:value="${mesProd}">
+                        <input type="hidden" name="ano" id="anoProdReal" th:value="${anoProd}">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
+                        <a th:href="@{/principal}" class="btn btn-secondary btn-sm">Limpar</a>
+                    </div>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border-top">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Produto</th>
+                            <th>Custo Unit.</th>
+                            <th>Data Compra</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="produto : ${listaProdutos}">
+                            <td class="fw-500" th:text="${produto.descricaoProduto}"></td>
+                            <td class="text-danger fw-bold"
+                                th:text="'R$ ' + ${#numbers.formatDecimal(produto.valorProduto, 1, 2, 'COMMA')}">
+                            </td>
+                            <td class="text-muted" th:text="${#temporals.format(produto.dataProduto, 'dd/MM/yyyy')}">
+                            </td>
+                            <td class="text-center">
+                                <a th:href="@{/produtos/editar/{id}(id=${produto.idProduto})}"
+                                    class="btn btn-warning btn-sm fw-bold">Editar</a>
+                                <a th:href="@{/produtos/excluir/{id}(id=${produto.idProduto})}"
+                                    class="btn btn-danger btn-sm fw-bold"
+                                    onclick="return confirm('Tem certeza que deseja excluir este produto?')">Excluir</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="secao-funcionario" class="welcome-box shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0">Funcionários</h5>
+                <form th:action="@{/pesquisaFunc#secao-funcionario}" method="get" class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                        <input type="text" name="nomeFuncionario" class="form-control form-control-sm"
+                            placeholder="Nome do funcionário..." th:value="${param.nomeFuncionario}">
+                    </div>
+                    <div class="col-auto">
+                        <input type="text" class="form-control form-control-sm text-center" id="mesAnoFunInput"
+                            placeholder="Mês/Ano" readonly style="cursor: pointer; width: 130px;"
+                            th:value="${mesFun != null ? mesFun + '/' + anoFun : ''}">
+
+                        <input type="hidden" name="mes" id="mesFunReal" th:value="${mesFun}">
+                        <input type="hidden" name="ano" id="anoFunReal" th:value="${anoFun}">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
+                        <a th:href="@{/principal}" class="btn btn-secondary btn-sm">Limpar</a>
+                    </div>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border-top">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nome</th>
+                            <th>Pagamento</th>
+                            <th>Data Admissão</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="f : ${listaFuncionarios}">
+                            <td class="fw-500" th:text="${f.nomeFuncionario}"></td>
+                            <td class="text-danger fw-bold"
+                                th:text="'R$ ' + ${#numbers.formatDecimal(f.salarioFuncionario, 1, 2, 'COMMA')}">
+                            </td>
+                            <td class="text-muted"
+                                th:text="${#temporals.format(f.dataAdmissaoFuncionario, 'dd/MM/yyyy')}"></td>
+                            <td class="text-center">
+                                <a th:href="@{/funcionarios/editar/{id}(id=${f.idFuncionario})}"
+                                    class="btn btn-warning btn-sm fw-bold">Editar</a>
+                                <a th:href="@{/funcionarios/excluir/{id}(id=${f.idFuncionario})}"
+                                    class="btn btn-danger btn-sm fw-bold"
+                                    onclick="return confirm('Tem certeza que deseja excluir este funcionário?')">Excluir</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="secao-manutencao" class="welcome-box shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0 text-warning">Histórico de Manutenções</h5>
+                <form th:action="@{/pesquisaManu#secao-manutencao}" method="get" class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                        <input type="text" name="descricaoManutencao" class="form-control form-control-sm"
+                            placeholder="Buscar máquina/serviço..." th:value="${param.descricaoManutencao}">
+                    </div>
+
+                    <div class="col-auto">
+                        <input type="text" class="form-control form-control-sm text-center" id="mesAnoManuInput"
+                            placeholder="Mês/Ano" readonly style="cursor: pointer; width: 130px;"
+                            th:value="${mesManu != null ? mesManu + '/' + anoManu : ''}">
+
+                        <input type="hidden" name="mes" id="mesManuReal" th:value="${mesManu}">
+                        <input type="hidden" name="ano" id="anoManuReal" th:value="${anoManu}">
+                    </div>
+
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-secondary btn-sm">Pesquisar</button>
+                        <a th:href="@{/principal}" class="btn btn-secondary btn-sm">Limpar</a>
+                    </div>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border-top">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Equipamento / Serviço</th>
+                            <th>Custo</th>
+                            <th>Data</th>
+                            <th class="text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="m : ${listaManutencoes}">
+                            <td class="fw-500" th:text="${m.nomeManutencao}"></td>
+                            <td class="text-danger fw-bold"
+                                th:text="'R$ ' + ${#numbers.formatDecimal(m.valorManutencao, 1, 2, 'COMMA')}"></td>
+                            <td class="text-muted" th:text="${#temporals.format(m.dataManutencao, 'dd/MM/yyyy')}">
+                            </td>
+                            <td class="text-center">
+                                <a th:href="@{/manutencao/editar/{id}(id=${m.idManutencao})}"
+                                    class="btn btn-warning btn-sm fw-bold">Editar</a>
+                                <a th:href="@{/manutencao/excluir/{id}(id=${m.idManutencao})}"
+                                    class="btn btn-danger btn-sm fw-bold"
+                                    onclick="return confirm('Tem certeza que deseja excluir esta manutenção?')">Excluir</a>
+                            </td>
+
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.pt-BR.min.js"></script>
+
+
+    <script>
+
+        $(document).ready(function () {
+            // Adicionamos o novo ID #mesAnoFunInput na lista
+            $('#mesAnoInput, #mesAnoManuInput, #mesAnoFunInput, #mesAnoVendInput, #mesAnoProdInput').datepicker({
+                format: "mm/yyyy",
+                startView: "months",
+                minViewMode: "months",
+                language: "pt-BR",
+                autoclose: true,
+                orientation: "bottom auto"
+            }).on('changeDate', function (e) {
+                let mes = e.date.getMonth() + 1;
+                let ano = e.date.getFullYear();
+
+                if (this.id === 'mesAnoFunInput') {
+                    $('#mesFunReal').val(mes);
+                    $('#anoFunReal').val(ano);
+                } else if (this.id === 'mesAnoManuInput') {
+                    $('#mesManuReal').val(mes);
+                    $('#anoManuReal').val(ano);
+                } else if (this.id === 'mesAnoProdInput') {
+                    $('#mesProdReal').val(mes);
+                    $('#anoProdReal').val(ano);
+                } else if (this.id === 'mesAnoVendInput') {
+                    $('#mesVendReal').val(mes);
+                    $('#anoVendReal').val(ano);
+                } else {
+                    $('#mesReal').val(mes);
+                    $('#anoReal').val(ano);
+                }
+            });
+        });
+
+        function toggleSubmenu() {
+            const menu = document.getElementById("submenu");
+            menu.style.display = menu.style.display === "block" ? "none" : "block";
+        }
+
+        // Salva a posição do scroll antes de recarregar
+        window.addEventListener('beforeunload', () => {
+            localStorage.setItem('scrollPos', window.scrollY);
+        });
+
+        // Restaura a posição ao carregar a página
+        window.addEventListener('load', () => {
+            const scrollPos = localStorage.getItem('scrollPos');
+            if (scrollPos) {
+                window.scrollTo(0, parseInt(scrollPos));
+                localStorage.removeItem('scrollPos'); 
+            }
+        });
+    </script>
+
+
+</body>
+
+
+</html>

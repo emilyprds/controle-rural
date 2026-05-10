@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Controle Rural | Funcionários</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: url('/img/fundoImg.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: Arial, sans-serif;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+        }
+
+        .card-header {
+            background: linear-gradient(90deg, #2980b9, #3498db);
+            color: white;
+            padding: 15px;
+        }
+
+        .card-header h4 {
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .form-control {
+            border-radius: 8px;
+        }
+
+        .btn-primary {
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        /* Efeito ao passar o mouse para não ficar amarelo do Bootstrap */
+        .btn-primary:hover {
+            background-color: #3d4b36 !important;
+            border-color: #3d4b36 !important;
+            color: #ffffff !important;
+        }
+
+        .info-box {
+            background: #eaf4fb;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .preview-img {
+            margin-top: 10px;
+            max-width: 120px;
+            border-radius: 50%;
+            display: none;
+        }
+
+        .success-msg {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container mt-5 mb-5">
+
+        <div class="card shadow">
+
+            <div class="card-header">
+                <h4>Cadastro de Funcionário</h4>
+            </div>
+
+            <div class="card-body p-4">
+
+                <div class="info-box mb-4">
+                    Cadastre seus funcionários para manter controle de equipe, salários e organização da
+                    propriedade.
+                </div>
+
+                <div th:if="${mensagemSucessoFun}" class="alert alert-success" role="alert"
+                    style="color: green; font-weight: bold; margin-bottom: 20px;">
+                    <span th:text="${mensagemSucessoFun}"></span>
+                </div>
+
+                <div th:if="${mensagemErroFun}" class="alert alert-danger" role="alert"
+                    style="color: red; font-weight: bold; margin-bottom: 20px;">
+                    <span th:text="${mensagemErroFun}"></span>
+                </div>
+
+                <form th:action="@{/salvarFuncionario}" method="post" enctype="multipart/form-data">
+
+                    <input type="hidden" name="idFuncionario" th:value="${funcionario?.idFuncionario}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nome completo</label>
+                            <input type="text" class="form-control" name="nomeFuncionario"
+                                th:value="${funcionario?.nomeFuncionario}" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">CPF </label>
+                            <input type="text" class="form-control" name="cpfFuncionario" id="cpfFuncionario"
+                                th:value="${funcionario?.cpfFuncionario}" maxlength="14" placeholder="000.000.000-00"
+                                oninput="formatarCPF(this)" required>
+                        </div>
+                    </div>
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Salário (R$)</label>
+                            <input type="text" class="form-control" id="salarioFuncionarioFormatado" th:value="${funcionario != null && funcionario.salarioFuncionario != null 
+                        ? #numbers.formatDecimal(funcionario.salarioFuncionario, 1, 'POINT', 2, 'COMMA') 
+                        : ''}" placeholder="0,00" oninput="formatarSalarioFuncionario(this)" required>
+
+
+                            <input type="hidden" name="salarioFuncionario" id="salarioFuncionario"
+                                th:value="${funcionario?.salarioFuncionario}">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Cargo</label>
+                            <input type="text" class="form-control" name="cargoFuncionario"
+                                th:value="${funcionario?.cargoFuncionario}" placeholder="Ex: Tratorista, Colhedor"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Data de admissão</label>
+                            <input type="date" class="form-control" name="dataAdmissaoFuncionario"
+                                th:value="${funcionario?.dataAdmissaoFuncionario}" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Contato (Telefone)</label>
+                            <input type="text" class="form-control" name="telefoneFuncionario" id="telefoneFuncionario"
+                                th:value="${funcionario?.telefoneFuncionario}" placeholder="(00) 00000-0000"
+                                maxlength="15" oninput="formatarTelefone(this)">
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="funcionarioAtivo"
+                                    name="funcionarioAtivo" th:checked="${funcionario?.funcionarioAtivo}"
+                                    onchange="validarCampos()">
+                                <label class="form-check-label fw-bold" for="funcionario">
+                                    Funcionario Ativo?
+                                </label>
+                            </div>
+                            <div class="form-text text-danger">
+                                *Mantenha ativado para que o sistema gere o lembrete de salário todo mês. Ao desativar,
+                                novos pagamentos não serão registrados no balanço.
+                            </div>
+                        </div>
+                    </div>
+
+
+
+
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Salvar Funcionário
+                    </button>
+
+                </form>
+
+                <div class="text-center mt-4">
+                    <a th:href="@{/principal}" class="text-muted text-decoration-none">
+                        <i class="bi bi-arrow-left"></i> Voltar ao painel principal
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <script>
+        function formatarSalarioFuncionario(campo) {
+
+            let valor = campo.value;
+
+
+            valor = valor.replace(/\D/g, '');
+
+            if (valor === '') {
+
+                campo.value = '';
+
+                document.getElementById(
+                    'salarioFuncionario'
+                ).value = '';
+
+                return;
+            }
+
+            let valorNumerico =
+                (parseInt(valor) / 100).toFixed(2);
+
+
+            document.getElementById(
+                'salarioFuncionario'
+            ).value = valorNumerico;
+
+
+            let valorFormatado =
+                valorNumerico.replace('.', ',');
+
+            valorFormatado =
+                valorFormatado.replace(
+                    /\B(?=(\d{3})+(?!\d))/g,
+                    '.'
+                );
+
+            campo.value = valorFormatado;
+        }
+        function formatarCPF(campo) {
+
+            let valor = campo.value;
+
+            valor = valor.replace(/\D/g, '');
+
+            valor = valor.substring(0, 11);
+
+            valor = valor.replace(
+                /(\d{3})(\d)/,
+                '$1.$2'
+            );
+
+            valor = valor.replace(
+                /(\d{3})(\d)/,
+                '$1.$2'
+            );
+
+            valor = valor.replace(
+                /(\d{3})(\d{1,2})$/,
+                '$1-$2'
+            );
+
+            campo.value = valor;
+        }
+        function formatarTelefone(campo) {
+
+            let valor = campo.value;
+
+            valor = valor.replace(/\D/g, '');
+
+            valor = valor.substring(0, 11);
+
+
+            valor = valor.replace(
+                /^(\d{2})(\d)/g,
+                '($1) $2'
+            );
+
+            valor = valor.replace(
+                /(\d{5})(\d)/,
+                '$1-$2'
+            );
+
+            campo.value = valor;
+        }
+    </script>
+</body>
+
+</html>

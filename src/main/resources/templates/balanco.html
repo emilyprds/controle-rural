@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Rural | Balanço</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: url('/img/fundoImg.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: Arial, sans-serif;
+        }
+
+        .card-header {
+            background: #4B5D43 !important;
+            color: white;
+        }
+
+        .summary-box {
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+        }
+
+        #mesAnoInput {
+            cursor: pointer !important;
+            background-color: white !important;
+        }
+
+        .btn-pdf {
+            background-color: #8AAB7B;
+            color: white;
+            border: #4B5D43;
+        }
+
+        .btn-pdf:hover {
+            background-color: #4B5D43;
+            color: white;
+        }
+
+        /* Estilo para garantir que o PDF saia com fundo branco e limpo */
+        #conteudoRelatorio {
+            background-color: white;
+            padding: 10px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container mt-5">
+
+        <div id="conteudoRelatorio">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4>Balanço Financeiro Inteligente</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row text-center mb-4">
+                        <div class="col-md-4">
+                            <div class="summary-box bg-success">
+                                <h6>Entradas</h6>
+                                <h3 th:text="'R$ ' + ${#numbers.formatDecimal(totalEntradas, 1, 'POINT', 2, 'COMMA')}">
+                                    R$ 0,00</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="summary-box bg-danger">
+                                <h6>Saídas</h6>
+                                <h3 th:text="'R$ ' + ${#numbers.formatDecimal(totalSaidas, 1, 'POINT', 2, 'COMMA')}">R$
+                                    0,00</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="summary-box bg-primary">
+                                <h6>Saldo</h6>
+                                <h3 th:text="'R$ ' + ${#numbers.formatDecimal(saldo, 1, 'POINT', 2, 'COMMA')}">R$ 0,00
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="row mb-4 justify-content-center">
+                        <div class="col-md-6 text-center">
+                            <form th:action="@{/balanco}" method="get"
+                                class="row g-2 align-items-end justify-content-center">
+                                <div class="col-8">
+                                    <label class="form-label fw-bold">Filtrar por Período:</label>
+                                    <input type="text" class="form-control text-center" id="mesAnoInput"
+                                        placeholder="Selecione o mês/ano" readonly
+                                        th:value="${mesAtual != 0 ? mesAtual + '/' + anoAtual : 'Todos os meses'}">
+
+                                    <input type="hidden" name="mes" id="mesReal" th:value="${mesAtual}">
+                                    <input type="hidden" name="ano" id="anoReal" th:value="${anoAtual}">
+                                </div>
+                                <div class="col-4">
+                                    <button type="submit" class="btn btn-success w-100">Filtrar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+
+                    <div class="row">
+
+                        <div class="col-md-8">
+                            <div class="table-responsive">
+                                <table id="tabelaMovimentacoes" class="table table-hover mt-3">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>Data</th>
+                                            <th>Descrição</th>
+                                            <th>Tipo</th>
+                                            <th>Valor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="mov : ${movimentacoes}">
+                                            <td th:text="${#temporals.format(mov.data, 'dd/MM/yyyy')}">01/01/2026</td>
+                                            <td th:text="${mov.descricao}">Descrição</td>
+                                            <td th:text="${mov.tipo}" th:data-categoria="${mov.tipo}"
+                                                th:data-valor="${mov.valor}"
+                                                th:classappend="${mov.tipo == 'Entrada' ? 'text-success fw-bold' : 'text-danger fw-bold'}">
+                                                Tipo</td>
+                                            <td
+                                                th:text="'R$ ' + ${#numbers.formatDecimal(mov.valor, 1, 'POINT', 2, 'COMMA')}">
+                                                R$ 0,00</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+
+
+                        <div class="col-md-4 text-center">
+
+                            <div class="chart-container" style="max-width: 300px; margin: 0 auto;">
+                                <canvas id="graficoGastos"></canvas>
+                            </div>
+
+
+                            <div class="mt-3">
+                                <button class="btn btn-success btn-sm w-50" onclick="gerarPDF()"> Salvar em PDF</button>
+                            </div>
+
+
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a th:href="@{/principal}" class="text-muted text-decoration-none">
+                                <i class="bi bi-arrow-left"></i> Voltar ao painel principal
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.pt-BR.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    </head>
+
+    <script>
+        $(document).ready(function () {
+            $('#mesAnoInput').datepicker({
+                format: "mm/yyyy",
+                startView: "months",
+                minViewMode: "months",
+                language: "pt-BR",
+                autoclose: true,
+                orientation: "bottom auto"
+            }).on('changeDate', function (e) {
+                $('#mesReal').val(e.date.getMonth() + 1);
+                $('#anoReal').val(e.date.getFullYear());
+            });
+
+            gerarGraficoDeTabela();
+        });
+
+        function gerarGraficoDeTabela() {
+            let totais = { 'Saída (Manutenção)': 0, 'Saída (Produto)': 0, 'Saída (Func)': 0 };
+            let encontrouGastos = false;
+
+            document.querySelectorAll('td[data-categoria]').forEach(cell => {
+                let cat = cell.getAttribute('data-categoria');
+                let valor = parseFloat(cell.getAttribute('data-valor'));
+                if (totais.hasOwnProperty(cat)) {
+                    totais[cat] += valor;
+                    encontrouGastos = true;
+                }
+            });
+
+            if (!encontrouGastos) return;
+
+            const ctx = document.getElementById('graficoGastos').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Manutenção', 'Produtos', 'Salários'],
+                    datasets: [{
+                        data: [totais['Saída (Manutenção)'], totais['Saída (Produto)'], totais['Saída (Func)']],
+                        backgroundColor: ['#f39c12', '#e67e22', '#d35400'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        title: { display: true, text: 'Distribuição de Gastos' }
+                    }
+                }
+            });
+        }
+
+        function gerarPDF() {
+            try {
+                // Pega as bibliotecas do objeto global window
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+
+                // Título do Relatório
+                doc.setFontSize(18);
+                doc.text("Relatório de Balanço - Controle Rural", 14, 20);
+
+                // Capturar o Gráfico (se existir)
+                const canvas = document.getElementById('graficoGastos');
+                if (canvas) {
+                    const imgData = canvas.toDataURL('image/png');
+                    // Reposicionei para não ficar em cima da tabela
+                    doc.addImage(imgData, 'PNG', 14, 30, 60, 60);
+                }
+
+                // Gerar a Tabela puxando os dados do HTML
+                doc.autoTable({
+                    html: '#tabelaMovimentacoes',
+                    startY: 100,
+                    theme: 'striped',
+                    headStyles: { fillColor: [40, 167, 69] }
+                });
+
+
+                doc.save('Balanço_Controle_Rural.pdf');
+
+            } catch (erro) {
+                console.error("Erro detalhado:", erro);
+                alert("O botão funcionou, mas houve um erro técnico: " + erro.message);
+            }
+        }
+    </script>
+</body>
+
+</html>
